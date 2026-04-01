@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Latihan OSN IPS SD 🌟</title>
+    <style>
+        :root { --primary: #A2D2FF; --secondary: #BDE0FE; --text: #495057; --white: #ffffff; --success: #7ED957; --danger: #FF8B8B; }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #f0f8ff; margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { width: 100%; max-width: 750px; background: var(--white); border-radius: 25px; border: 5px solid var(--primary); box-shadow: 0 10px 25px rgba(0,0,0,0.05); overflow: hidden; }
+        .header { background: var(--primary); color: white; padding: 20px; text-align: center; }
+        .progress-box { background: rgba(255,255,255,0.3); height: 10px; border-radius: 5px; margin-top: 10px; }
+        .progress-bar { background: white; height: 100%; width: 0%; border-radius: 5px; transition: 0.3s; }
+        .quiz-body { padding: 30px; min-height: 400px; }
+        .question-card { display: none; }
+        .question-card.active { display: block; animation: fadeIn 0.4s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .q-text { font-size: 1.2rem; font-weight: bold; margin-bottom: 20px; color: #333; }
+        .options { display: grid; gap: 10px; }
+        .option { background: #f8f9fa; border: 2px solid #eee; padding: 15px; border-radius: 15px; cursor: pointer; transition: 0.2s; display: flex; align-items: center; }
+        .option:hover { border-color: var(--primary); background: #eef7ff; }
+        .option input { margin-right: 15px; transform: scale(1.2); }
+        .option.selected { border-color: var(--primary); background: var(--secondary); font-weight: bold; }
+        .footer { padding: 20px; background: #fafafa; display: flex; justify-content: space-between; border-top: 1px solid #eee; }
+        .btn { padding: 12px 25px; border: none; border-radius: 12px; cursor: pointer; font-weight: bold; }
+        .btn-prev { background: #ccc; color: white; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-submit { background: var(--success); color: white; display: none; }
+        .result-page { display: none; padding: 30px; text-align: center; }
+        .review-area { text-align: left; margin-top: 20px; max-height: 400px; overflow-y: auto; padding: 10px; background: #f9f9f9; border-radius: 15px; }
+        .review-item { padding: 15px; border-radius: 10px; margin-bottom: 10px; border-left: 5px solid #ccc; background: white; }
+        .correct { border-left-color: var(--success); background: #f0fff4; }
+        .wrong { border-left-color: var(--danger); background: #fff5f5; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 style="margin:0">📝 40 Soal Latihan OSN IPS SD</h2>
+        <div class="progress-box"><div class="progress-bar" id="bar"></div></div>
+    </div>
+
+    <div class="quiz-body" id="quiz-area"></div>
+
+    <div class="result-page" id="result-area">
+        <h1 id="score-val">0</h1>
+        <p id="stats-val"></p>
+        <div class="review-area" id="review-list"></div>
+        <button class="btn btn-next" onclick="location.reload()" style="width:100%; margin-top:20px">Ulangi Kuis</button>
+    </div>
+
+    <div class="footer" id="nav">
+        <button class="btn btn-prev" id="btn-prev" onclick="move(-1)">Sebelumnya</button>
+        <button class="btn btn-next" id="btn-next" onclick="move(1)">Berikutnya</button>
+        <button class="btn btn-submit" id="btn-submit" onclick="finish()">Selesai 🎉</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Warna cokelat tua yang pekat pada peta topografi menunjukkan...", a: ["Dataran rendah", "Pegunungan sangat tinggi", "Laut dalam", "Hutan lebat"], c: 1 },
+        { q: "Ciri fauna Australis di Papua adalah...", a: ["Mamalia besar", "Burung berbulu indah & berkantung", "Badak bercula satu", "Ikan air tawar besar"], c: 1 },
+        { q: "Profesi penduduk di pegunungan kapur yang kering biasanya...", a: ["Petani garam", "Penambang batu kapur", "Petani padi", "Nelayan"], c: 1 },
+        { q: "SDA biotik yang dapat diperbaharui adalah...", a: ["Gas alam", "Emas", "Hasil hutan & ternak", "Batubara"], c: 2 },
+        { q: "Dampak pemukiman padat di bantaran sungai adalah...", a: ["Air tanah naik", "Penyempitan sungai & banjir", "Tanah subur", "Suhu turun"], c: 1 },
+        { q: "Indonesia sering gempa tektonik karena...", a: ["Hutan luas", "Pertemuan lempeng aktif", "Dikelilingi samudra", "Perubahan iklim"], c: 1 },
+        { q: "SDA yang tidak akan habis adalah...", a: ["Hasil hutan", "Mineral logam", "Panas matahari & angin", "Minyak bumi"], c: 2 },
+        { q: "Garis peta yang menghubungkan ketinggian yang sama disebut...", a: ["Kontur", "Astronomis", "Khatulistiwa", "Bujur"], c: 0 },
+        { q: "Endapan lumpur sungai di pinggir laut disebut...", a: ["Plato", "Delta", "Lembah", "Bukit"], c: 1 },
+        { q: "Secara geografis, Indonesia di antara dua samudra yaitu...", a: ["Pasifik & Atlantik", "Hindia & Pasifik", "Hindia & Atlantik", "Arktik & Hindia"], c: 1 },
+        { q: "Bom ikan dilarang karena merusak...", a: ["Arus laut", "Kedalaman", "Terumbu karang", "Kadar garam"], c: 2 },
+        { q: "Pengikisan pantai oleh gelombang laut disebut...", a: ["Erosi", "Abrasi", "Sedimentasi", "Erupsi"], c: 1 },
+        { q: "Tanaman Sagu banyak ditemukan di...", a: ["Sumatera", "Kalimantan", "Papua", "Jawa"], c: 2 },
+        { q: "Tanda air laut surut tiba-tiba setelah gempa menandakan...", a: ["Hujan deras", "Tsunami", "Badai", "Pelangi"], c: 1 },
+        { q: "Penduduk dataran rendah dengan akses mudah biasanya bekerja di bidang...", a: ["Kebun teh", "Industri & jasa", "Tambang belerang", "Kayu jati"], c: 1 },
+        { q: "Penjelasan arti simbol pada peta disebut...", a: ["Inset", "Skala", "Legenda", "Garis tepi"], c: 2 },
+        { q: "Batubara terbentuk dari...", a: ["Lumpur laut", "Fosil tumbuhan jutaan tahun", "Letusan gunung", "Kristalisasi air"], c: 1 },
+        { q: "Tanah longsor di lereng sering disebabkan oleh...", a: ["Bakau", "Penggundulan hutan", "Terasering", "Waduk"], c: 1 },
+        { q: "Penyinaran matahari di khatulistiwa berlangsung sekitar...", a: ["6 jam", "10 jam", "12 jam", "24 jam"], c: 2 },
+        { q: "Bagian laut yang menjorok ke daratan disebut...", a: ["Semenanjung", "Selat", "Teluk", "Tanjung"], c: 2 },
+        { q: "Tugu batu besar pemujaan roh nenek moyang disebut...", a: ["Sarkofagus", "Dolmen", "Menhir", "Waruga"], c: 2 },
+        { q: "Candi Prambanan bercorak agama...", a: ["Budha", "Hindu", "Islam", "Kristen"], c: 1 },
+        { q: "Kerajaan Islam pertama di Jawa dipimpin Raden Patah adalah...", a: ["Pasai", "Mataram", "Demak", "Banten"], c: 2 },
+        { q: "Bangsa Eropa pertama di Maluku adalah...", a: ["Belanda", "Inggris", "Portugis", "Spanyol"], c: 2 },
+        { q: "Sultan Agung Mataram menyerang VOC di...", a: ["Banten", "Batavia", "Malaka", "Ambon"], c: 1 },
+        { q: "Bapak Proklamator selain Soekarno adalah...", a: ["Moh. Yamin", "Drs. Moh. Hatta", "Ahmad Subardjo", "Syahrir"], c: 1 },
+        { q: "Perjanjian pengakuan de facto Jawa, Madura, Sumatera adalah...", a: ["Renville", "Roem-Royen", "Linggarjati", "KMB"], c: 2 },
+        { q: "Manusia purba mengenal api pada masa...", a: ["Berburu & meramu", "Bercocok tanam", "Perundagian", "Megalitikum"], c: 0 },
+        { q: "Raja Tarumanegara yang terkenal dengan prasasti telapak kaki adalah...", a: ["Mulawarman", "Purnawarman", "Balaputra", "Hayam Wuruk"], c: 1 },
+        { q: "Sunan Kalijaga berdakwah menggunakan...", a: ["Wayang Kulit", "Tari Saman", "Rebana", "Gamelan Arab"], c: 0 },
+        { q: "Kebijakan wajib tanam kopi dan tebu oleh Belanda disebut...", a: ["Rodi", "Romusha", "Tanam Paksa", "Politik Etis"], c: 2 },
+        { q: "Pahlawan wanita Maluku pendamping Pattimura adalah...", a: ["Cut Nyak Dien", "Martha Christina Tiahahu", "Dewi Sartika", "Serang"], c: 1 },
+        { q: "Organisasi modern pertama 20 Mei 1908 adalah...", a: ["Sarekat Islam", "Indische Partij", "Budi Utomo", "PNI"], c: 2 },
+        { q: "Gubernur Jenderal pembangun Jalan Raya Pos Anyer-Panarukan adalah...", a: ["J.P. Coen", "H.W. Daendels", "Van den Bosch", "Raffles"], c: 1 },
+        { q: "Jenderal Inggris yang tewas di Surabaya 10 November adalah...", a: ["Ter Poorten", "Spoor", "AWS Mallaby", "Killearn"], c: 2 },
+        { q: "Batu nisan Fatimah binti Maimun ditemukan di...", a: ["Gresik", "Demak", "Cirebon", "Kudus"], c: 0 },
+        { q: "Pemimpin Perang Padri adalah...", a: ["Diponegoro", "Tuanku Imam Bonjol", "Hasanuddin", "Teuku Umar"], c: 1 },
+        { q: "Penulis kitab Negarakertagama adalah...", a: ["Mpu Tantular", "Mpu Prapanca", "Mpu Sedah", "Mpu Panuluh"], c: 1 },
+        { q: "Sumpah Pemuda adalah hasil dari...", a: ["Kongres Pemuda I", "Kongres Pemuda II", "PPKI", "BPUPKI"], c: 1 },
+        { q: "Pencipta lagu Indonesia Raya adalah...", a: ["Kusbini", "Ibu Sud", "W.R. Supratman", "Ismail Marzuki"], c: 2 }
+    ];
+
+    let current = 0;
+    let userAns = new Array(questions.length).fill(null);
+
+    function init() {
+        const area = document.getElementById('quiz-area');
+        questions.forEach((q, i) => {
+            const div = document.createElement('div');
+            div.className = `question-card ${i===0?'active':''}`;
+            div.id = `q-${i}`;
+            div.innerHTML = `<div class="q-text">${i+1}. ${q.q}</div><div class="options">` + 
+                q.a.map((opt, idx) => `<label class="option" onclick="select(${i}, ${idx})"><input type="radio" name="r${i}">${opt}</label>`).join('') + `</div>`;
+            area.appendChild(div);
+        });
+    }
+
+    function select(qIdx, aIdx) {
+        userAns[qIdx] = aIdx;
+        const labels = document.querySelectorAll(`#q-${qIdx} .option`);
+        labels.forEach((l, i) => {
+            l.classList.toggle('selected', i === aIdx);
+            l.querySelector('input').checked = (i === aIdx);
+        });
+    }
+
+    function move(dir) {
+        document.getElementById(`q-${current}`).classList.remove('active');
+        current += dir;
+        document.getElementById(`q-${current}`).classList.add('active');
+        document.getElementById('bar').style.width = ((current+1)/questions.length*100) + '%';
+        document.getElementById('btn-prev').style.visibility = current === 0 ? 'hidden' : 'visible';
+        document.getElementById('btn-next').style.display = current === questions.length-1 ? 'none' : 'inline-block';
+        document.getElementById('btn-submit').style.display = current === questions.length-1 ? 'inline-block' : 'none';
+    }
+
+    function finish() {
+        document.getElementById('quiz-area').style.display = 'none';
+        document.getElementById('nav').style.display = 'none';
+        const res = document.getElementById('result-area');
+        res.style.display = 'block';
+        let score = 0;
+        let html = "";
+        questions.forEach((q, i) => {
+            const ok = userAns[i] === q.c;
+            if(ok) score++;
+            html += `<div class="review-item ${ok?'correct':'wrong'}"><b>${i+1}. ${q.q}</b><br>Jwb: ${userAns[i]!==null?q.a[userAns[i]]:' Kosong'} | Kunci: ${q.a[q.c]}</div>`;
+        });
+        document.getElementById('score-val').innerText = Math.round(score/questions.length*100);
+        document.getElementById('stats-val').innerText = `Benar ${score} dari ${questions.length} soal`;
+        document.getElementById('review-list').innerHTML = html;
+    }
+
+    init();
+    document.getElementById('btn-prev').style.visibility = 'hidden';
+</script>
+</body>
+</html>
